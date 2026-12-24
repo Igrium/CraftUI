@@ -2,6 +2,7 @@ package com.igrium.craftui.api.controls;
 
 import com.igrium.craftui.api.CraftUI;
 import com.igrium.craftui.api.controls.ViewportControls.ControlMode;
+import com.igrium.craftui.impl.mixin.AccessorMouseHandler;
 import com.mojang.blaze3d.platform.Window;
 import imgui.ImGui;
 import imgui.extension.imguizmo.ImGuizmo;
@@ -251,9 +252,10 @@ public class ViewportControlHelper {
      * @return The orbit center
      */
     protected Vector3d computeOrbitCenter(Vector3dc pos, Quaterniondc rot, Entity camera) {
-        MouseHandler mouse = Minecraft.getInstance().mouseHandler;
-        Window window = Minecraft.getInstance().getWindow();
-        HitResult raycast = CraftUI.raycastViewport((float) mouse.getScaledXPos(window), (float) mouse.getScaledYPos(window),
+//        MouseHandler mouse = Minecraft.getInstance().mouseHandler;
+        AccessorMouseHandler mouse = (AccessorMouseHandler) Minecraft.getInstance().mouseHandler;
+
+        HitResult raycast = CraftUI.raycastViewport((float) mouse.getXPos(), (float) mouse.getYPos(),
                 getMaxRaycastDistance(), e -> e != camera, false);
         if (raycast.getType() != HitResult.Type.MISS) {
             Vec3 hitPos = raycast.getLocation();

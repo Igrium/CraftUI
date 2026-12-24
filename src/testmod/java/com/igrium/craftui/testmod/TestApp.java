@@ -12,6 +12,7 @@ import com.igrium.craftui.api.icon.NbtIcons;
 import com.igrium.craftui.api.nbt.NbtEditor;
 import com.igrium.craftui.api.nbt.NbtEditorFlags;
 import com.igrium.craftui.api.style.CraftUILayouts;
+import com.igrium.craftui.impl.mixin.AccessorMouseHandler;
 import com.mojang.blaze3d.systems.RenderSystem;
 
 import com.mojang.renderpearl.api.textures.AddressMode;
@@ -28,8 +29,7 @@ import imgui.type.ImBoolean;
 import imgui.type.ImInt;
 import imgui.type.ImString;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.MouseHandler;
-import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureHandle;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
@@ -228,11 +228,11 @@ public class TestApp extends DockSpaceApp {
 
 
             var creeperTex = Identifier.withDefaultNamespace("textures/entity/creeper/creeper.png");
-            AbstractTexture abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(creeperTex);
+            TextureHandle abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(creeperTex);
 
-            long texId = TextureBindings.INSTANCE.textureId(abstractTexture.getTextureView(), sampler);
-            ImGui.image(texId, abstractTexture.getTexture().getWidth(0) * 8,
-                    abstractTexture.getTexture().getHeight(0) * 8);
+            long texId = TextureBindings.INSTANCE.textureId(abstractTexture.textureView(), sampler);
+            ImGui.image(texId, abstractTexture.textureView().getWidth(0) * 8,
+                    abstractTexture.textureView().getHeight(0) * 8);
         }
         ImGui.end();
 
@@ -426,12 +426,13 @@ public class TestApp extends DockSpaceApp {
     }
 
     private void raycastExplosion() {
-        MouseHandler mouse = Minecraft.getInstance().mouseHandler;
 
         IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
         if (server == null) return;
 
-        HitResult raycast = CraftUI.raycastViewport((float) mouse.xpos(), (float) mouse.ypos(), 1000, e -> false,
+        AccessorMouseHandler mouse = (AccessorMouseHandler) Minecraft.getInstance().mouseHandler;
+
+        HitResult raycast = CraftUI.raycastViewport((float) mouse.getXPos(), (float) mouse.getYPos(), 1000, e -> false,
                 false);
         LoggerFactory.getLogger(getClass()).info("Position: {} {} {}", raycast.getLocation().x,
                 raycast.getLocation().y, raycast.getLocation().z);
@@ -447,11 +448,11 @@ public class TestApp extends DockSpaceApp {
     }
 
     private void clickNbt() {
-        MouseHandler mouse = Minecraft.getInstance().mouseHandler;
+        AccessorMouseHandler mouse = (AccessorMouseHandler) Minecraft.getInstance().mouseHandler;
         IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
         if (server == null) return;
 
-        HitResult raycast = CraftUI.raycastViewport((float) mouse.xpos(), (float) mouse.ypos(), 1000,
+        HitResult raycast = CraftUI.raycastViewport((float) mouse.getXPos(), (float) mouse.getYPos(), 1000,
                 e -> !(e instanceof Player), false);
         if (raycast instanceof EntityHitResult entHit) {
             Entity ent = entHit.getEntity();

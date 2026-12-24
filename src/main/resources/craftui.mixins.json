@@ -4,8 +4,8 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "AccessorFrontendRenderPass",
+    "AccessorMouseHandler",
     "MixinGameRenderer",
-    "MixinGlCommandEncoder",
     "MixinGui",
     "MixinImGuiImplBlaze3D",
     "MixinKeyboardHandler",
